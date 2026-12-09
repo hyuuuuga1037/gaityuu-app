@@ -2259,16 +2259,17 @@ function generateText(){
   const condObj=CONDITIONS.find(c=>c.id===selCond);
   const shipObj=SHIPPING.find(s=>s.id===selShip);
   let lines=[];
-  if(name)  lines.push(`【商品名】${name}`);
-  if(brand) lines.push(`【ブランド】${brand}`);
-  if(size)  lines.push(`【サイズ表記】${size}`);
-  if(condObj) lines.push(`【商品の状態】${condObj.name}`);
-  lines.push('');
+  if(selCat!=='suit'&&selCat!=='shoes'){
+    lines.push('コメントなしの即購入、歓迎です！','','・24時間以内発送','・匿名配送','');
+    if(name)  lines.push('【商品名】',name,'');
+    if(brand) lines.push('【ブランド】',brand,'');
+  }
   const schema=MEASURES[selCat];
   if(selCat==='shoes'){
     lines = buildShoesText(brand, mgmt);
   } else if(schema&&schema!=='special'&&schema!=='special_jersey'&&schema!=='special_shoes'&&selCat){
     lines.push('■ 採寸データ（平置き実寸）');
+    if(size) lines.push(`表記：${size}`);
     schema.forEach(ms=>{
       if(selCat==='pants'){
         if(ms.k==='ウエスト'&&pantsAdj){ const mn=fm('m-ウエスト'),mx=fm('m-ウエスト最大'); if(mn>0&&mx>0){ lines.push(`ウエスト：${mn}〜${mx}cm(アジャスター付き)`); return; } }
@@ -2287,6 +2288,7 @@ function generateText(){
     const jt=jerseyType;
     const jtLabel=jt==='setup'?'セットアップ':'トラックジャケット';
     lines.push(`■ 採寸データ（平置き実寸）【ジャージ ${jtLabel}】`);
+    if(size) lines.push(`表記：${size}`);
     lines.push('・ジャケット');
     lines.push(`肩幅：${fcm('jj-kata')}`);lines.push(`身幅：${fcm('jj-mimi')}`);
     lines.push(`袖丈：${fcm('jj-sode')}`);lines.push(`着丈：${fcm('jj-take')}`);
@@ -2298,9 +2300,11 @@ function generateText(){
     }
     lines.push('');
   }
-  if(appeal&&selCat!=='suit'&&selCat!=='shoes'){lines.push('■ アピールポイント・状態の詳細');lines.push(appeal);lines.push('');}
-  if(shipObj&&selCat!=='shoes') lines.push(`【配送方法】${shipObj.name}`);
-  if(price&&selCat!=='shoes')   lines.push(`【価格】¥${Number(price).toLocaleString()}`);
+  if(selCat!=='suit'&&selCat!=='shoes'){
+    lines.push('■状態',...SUIT_STATUS_FIXED,'');
+    lines.push('■補足',...SUIT_HOSOKU_FIXED,'');
+    lines.push('■発送','※送料の関係でコンパクトに畳んで発送いたします。','畳みジワが発生しますことをご了承くださいませ。','');
+  }
   if(mgmt&&selCat!=='suit'&&selCat!=='shoes') lines.push(`【管理番号】${mgmt}`);
   if(tags&&selCat!=='shoes'){lines.push('');lines.push(tags);}
   genText=lines.join('\n');
